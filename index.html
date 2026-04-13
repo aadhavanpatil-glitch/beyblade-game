@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Beyblade Battle</title>
+  <style>
+    body {
+      text-align: center;
+      background: #111;
+      color: white;
+      font-family: Arial;
+    }
+    canvas {
+      background: #222;
+      margin-top: 20px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🌀 Beyblade Battle</h1>
+<p>Control Blue Blade: Arrow Keys</p>
+
+<canvas id="arena" width="500" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("arena");
+const ctx = canvas.getContext("2d");
+
+let player = {
+  x: 150,
+  y: 250,
+  radius: 20,
+  color: "cyan",
+  dx: 0,
+  dy: 0,
+  spin: 0,
+  health: 100
+};
+
+let enemy = {
+  x: 350,
+  y: 250,
+  radius: 20,
+  color: "red",
+  dx: 2,
+  dy: 2,
+  spin: 0,
+  health: 100
+};
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") player.dx = -3;
+  if (e.key === "ArrowRight") player.dx = 3;
+  if (e.key === "ArrowUp") player.dy = -3;
+  if (e.key === "ArrowDown") player.dy = 3;
+});
+
+document.addEventListener("keyup", e => {
+  player.dx = 0;
+  player.dy = 0;
+});
+
+function drawBlade(b) {
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(b.spin);
+  ctx.beginPath();
+  ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
+  ctx.fillStyle = b.color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Move player
+  player.x += player.dx;
+  player.y += player.dy;
+
+  // Move enemy randomly
+  enemy.x += enemy.dx;
+  enemy.y += enemy.dy;
+
+  if (enemy.x < 0 || enemy.x > canvas.width) enemy.dx *= -1;
+  if (enemy.y < 0 || enemy.y > canvas.height) enemy.dy *= -1;
+
+  // Spin animation
+  player.spin += 0.2;
+  enemy.spin += 0.2;
+
+  // Collision
+  let dist = Math.hypot(player.x - enemy.x, player.y - enemy.y);
+  if (dist < player.radius + enemy.radius) {
+    player.health -= 1;
+    enemy.health -= 1;
+
+    // bounce effect
+    player.dx *= -1;
+    player.dy *= -1;
+    enemy.dx *= -1;
+    enemy.dy *= -1;
+  }
+
+  // Draw blades
+  drawBlade(player);
+  drawBlade(enemy);
+
+  // Health display
+  ctx.fillStyle = "white";
+  ctx.fillText("Player HP: " + player.health, 20, 20);
+  ctx.fillText("Enemy HP: " + enemy.health, 350, 20);
+
+  // Game over
+  if (player.health <= 0) {
+    alert("You Lost 😢");
+    location.reload();
+  }
+  if (enemy.health <= 0) {
+    alert("You Won 🏆");
+    location.reload();
+  }
+
+  requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html>
